@@ -8,12 +8,15 @@ use Base3\CoreFoundation\Authorization\Dto\AuthorizationRequest;
 
 final class SmokeAuthorizationService implements IAuthorizationService {
 
+	public bool $indeterminate = false;
+
 	public function __construct(public bool $allowed = false) {}
 
 	public function getDefaultAuthority(): string { return 'moodle'; }
 
 	public function decide(AuthorizationRequest $request): AuthorizationDecision {
-		if ($this->allowed && $request->permission->scope === 'feature' && $request->permission->permission === 'globalchatbotlauncherfeature') {
+		if ($this->indeterminate) return AuthorizationDecision::indeterminate();
+		if ($this->allowed && $request->authority === 'moodle' && $request->permission->scope === 'feature' && $request->permission->permission === 'globalchatbotlauncherfeature') {
 			return AuthorizationDecision::allow();
 		}
 		return AuthorizationDecision::deny();

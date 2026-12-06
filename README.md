@@ -2,28 +2,28 @@
 
 Moodle project composition and BASE3 administration configuration.
 
-The **Chatbot** section has three tabs:
-
-1. **Configuration**: `chatbot/default`, the global chatbot instance and its
-   existing 13 FileManager endpoints.
-2. **Launcher**: the shared ClientStack
-   `globalchatbotlauncherconfigdisplay` for presentation settings.
-3. **Extensions**: the existing chatbot extension settings.
+The **Chatbot** section retains **Configuration** (`chatbot/default` and its
+existing 13 FileManager endpoints) and **Extensions**. The former central
+launcher presentation settings tab is removed. The shared launcher offers all
+five window modes and a collapsed personal preferences section in its dropdown.
+Its six personal presentation preferences are enabled by default and stored in
+browser storage, not Moodle or the BASE3 SettingsStore.
 
 `Base3MoodleGlobalChatbotLauncherOutput` is a discoverable BASE3 `IOutput`
-that provides host-specific data attributes for the shared ClientStack ES
-module. The Moodle native footer hook renders the output through the existing
-BASE3 `Runtime::renderEmbedded()` mechanism. The output uses
-`ILinkTargetService` for the regular `chatbotdisplay` URL and `IAssetResolver`
-for ClientStack assets; no parallel chatbot service or custom AJAX transport
-is introduced.
+that delegates rendering and the feature decision to the injected ClientStack
+`GlobalChatbotLauncherBootstrap::renderAuthorized()`. The Moodle native footer
+hook renders the output through the existing BASE3 `Runtime::renderEmbedded()`
+mechanism. The output uses `ILinkTargetService` for the regular `chatbotdisplay`
+URL with its encoded configuration identity and Moodle session key, and supplies
+`body` and `nav.navbar.fixed-top` as docking targets. ClientStack resolves the
+assets and supplies all launcher translations; no separate markup, custom AJAX
+transport or Moodle-specific launcher configuration is maintained.
 
 The Moodle integration deliberately omits `data-launcher-icon` so ClientStack
 renders its standard blue pill button with a text label, as on WordPress.
 
-On first render, any stored legacy Moodle launcher window flags are imported
-into the canonical `global-chatbot-launcher/default` dataset, unless that
-BASE3 dataset already exists. `Base3\ClientStack\GlobalChatbotLauncher\GlobalChatbotLauncherFeature` is the single
+Neither legacy Moodle launcher flags nor `global-chatbot-launcher/default`
+are read, migrated or deleted. `Base3\ClientStack\GlobalChatbotLauncher\GlobalChatbotLauncherFeature` is the single
 feature definition for the floating launcher. Its default audience is the
 BASE3 `authenticated` group; operators can change it under BASE3 > Features.
 The former native Moodle visibility settings are not read anymore. Content

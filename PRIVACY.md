@@ -3,7 +3,7 @@
 Source reviewed: `src/Base3MoodleLabPlugin.php`,
 `src/Service/MoodleChatbotConfiguration.php`,
 `src/Output/Base3MoodleGlobalChatbotLauncherOutput.php` and
-`src/Group/MoodleLabDevelopmentGroup.php` (6 November 2026).
+`src/Group/MoodleLabDevelopmentGroup.php` (launcher integration updated 6 December 2026).
 
 ## Project-owned configuration
 
@@ -19,8 +19,10 @@ controls when those endpoints are requested.
 
 The generic `ChatbotconfigSettingsTab` owns the settings form. Shared
 ClientStack owns `GlobalChatbotLauncherFeature` with authenticated-group
-default and stores the chosen window mode and presentation flags as
-`global-chatbot-launcher/default` in the existing BASE3 `ISettingsStore`.
+default. Its common bootstrap supplies the launcher markup and translations;
+Moodle supplies only the authorized display URL, chatbot identity and docking
+targets. The legacy `global-chatbot-launcher/default` settings record and native
+Moodle launcher options are no longer read, migrated or modified.
 The Moodle footer hook checks the shared feature before displaying the
 launcher; the generic Moodle AJAX endpoint checks it before loading
 `chatbot/default`. Moodle block/filter chatbots with other identities
@@ -42,12 +44,18 @@ course memberships or permissions into a second database.
 The project configuration itself creates no file-storage table or directory.
 `Base3Moodle` owns completed resources in Moodle's native private File API
 area and temporary chunk uploads; see `../Base3Moodle/PRIVACY.md` for the
-specific paths and deletion operations. Moodle database settings and
-launcher flags persist until edited or removed according to the host's
-policy. ClientStack can use browser `localStorage` and `sessionStorage` for
-window modes and reopen behavior, depending on the saved configuration.
-Neither this project module nor the source snapshot specifies log, browser,
-backup or orphan-upload retention periods. Removing a feature override or
+specific paths and deletion operations. Moodle database settings, including
+obsolete launcher flags, remain until removed according to the host's policy.
+ClientStack stores six personal presentation preferences, the selected mode
+and dimensions in origin-local `localStorage`, and the open overlay/sidebar
+marker in tab-local `sessionStorage`. Keys include the chatbot group/name,
+not the Moodle account ID; people sharing a browser profile share preferences.
+All six preferences default to enabled. The preference section is collapsed
+on each menu opening; its expansion state is not persisted. The launcher does
+not transmit these preferences to Moodle. There is no automatic expiry; users
+can clear browser storage, and disabling the relevant preferences clears the
+corresponding remembered mode, dimensions or reopen marker. Log, backup and
+orphan-upload retention periods remain deployment-specific. Removing a feature override or
 source-defined bootstrap user does not automatically erase database backups.
 
 ## Recipients, transfers, security and accessibility
